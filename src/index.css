@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Comic Relief', cursive, sans-serif;
+  }
+}
+
+html, body, #root { height: 100%; }
