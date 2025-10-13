@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Stack, TextField } from "@mui/material";
 import CategoryIcon from "@mui/icons-material/Category";
-import { uid } from "../lib/ids";
+// import { uid } from "../lib/ids";
 
 export default function AddCategoryInline({ onAdd }) {
   const [adding, setAdding] = useState(false);
@@ -16,7 +16,7 @@ export default function AddCategoryInline({ onAdd }) {
 
   function handleAddCategory() {
     if (!name.trim()) return;
-    onAdd({ id: uid(), name: name.trim() });
+    onAdd(name);
     setName("");
     setAdding(false);
   }
@@ -43,7 +43,7 @@ export default function AddCategoryInline({ onAdd }) {
     >
       <Stack direction="row" spacing={1} className="mt-2">
         <TextField
-        autoComplete="off"
+          autoComplete="off"
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               setAdding(false);

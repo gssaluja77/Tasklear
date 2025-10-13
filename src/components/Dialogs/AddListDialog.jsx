@@ -7,7 +7,7 @@ import {
   DialogTitle,
   TextField,
 } from "@mui/material";
-import { v4 as uuidv4 } from "uuid"; // or your uid()
+import { v4 as uuidv4 } from "uuid";
 
 export default function AddListDialog({ open, onClose, onCreate }) {
   const [name, setName] = useState("");
@@ -16,7 +16,7 @@ export default function AddListDialog({ open, onClose, onCreate }) {
   useEffect(() => {
     if (open) {
       setName("");
-      setTimeout(() => inputRef.current?.focus(), 0); // waiting for dialog to mount and focus trap to settle
+      setTimeout(() => inputRef.current?.focus(), 0);
     }
   }, [open]);
 
@@ -28,6 +28,11 @@ export default function AddListDialog({ open, onClose, onCreate }) {
       name: name.trim(),
       createdAt: Date.now(),
       tasks: [],
+      categories: [
+        { id: "cat-all", name: "All", builtIn: true },
+        { id: "cat-home", name: "Home" },
+        { id: "cat-work", name: "Work" },
+      ],
     });
     onClose();
   }

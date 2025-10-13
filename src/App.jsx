@@ -25,6 +25,7 @@ import TaskCard from "./components/TaskCard.jsx";
 import useLocalStorage from "./hooks/useLocalStorage.js";
 import { STORAGE_KEY } from "./lib/storage.js";
 import { defaultData } from "./data/defaultData.js";
+import { uid } from "./lib/ids.js";
 
 const darkTheme = createTheme({ palette: { mode: "dark" } });
 
@@ -49,22 +50,73 @@ export default function App() {
     () => data.lists.find((l) => l.id === activeListId) ?? data.lists[0],
     [data.lists, activeListId]
   );
-  const categories = data.categories;
 
-  function deleteCategory(catId) {
-    if (catId === "cat-all") return;
+  const categories = useMemo(() => activeList?.categories ?? [], [activeList]);
+
+  useEffect(() => {
+    setActiveCategoryId((prev) =>
+      activeList?.categories?.some((c) => c.id === prev)
+        ? prev
+        : activeList?.categories?.[0]?.id ?? "cat-all"
+    );
+  }, [activeList]);
+
+  function addCategory(categoryName) {
+    let categoryExists = false;
+    let categoryAdded = false;
+
     setData((prev) => ({
       ...prev,
-      categories: prev.categories.filter((c) => c.id !== catId),
-      lists: prev.lists.map((l) => ({
-        ...l,
-        tasks: l.tasks.map((t) =>
-          t.categoryId === catId ? { ...t, categoryId: "cat-all" } : t
-        ),
-      })),
+      lists: prev.lists.map((list) => {
+        if (list.id !== activeListId) {
+          return list;
+        }
+        if (
+          list.categories.some((category) => category.name === categoryName)
+        ) {
+          categoryExists = true;
+          return list;
+        }
+        categoryAdded = true;
+        return {
+          ...list,
+          categories: [...list.categories, { id: uid(), name: categoryName }],
+        };
+      }),
     }));
-    setSnack({ message: "Category Deleted" });
-    if (activeCategoryId === catId) setActiveCategoryId("cat-all");
+    if (categoryAdded) {
+      setSnack({ message: "Category Added" });
+    } else if (categoryExists) {
+      setSnack({ message: "Category Already Exists" });
+    }
+  }
+
+  function deleteCategory(categoryId) {
+    if (categoryId === "cat-all") {
+      return;
+    }
+
+    let categoryDeleted = false;
+
+    setData((prev) => ({
+      ...prev,
+      lists: prev.lists.map((list) => {
+        if (list.id !== activeListId) {
+          return list;
+        }
+        categoryDeleted = true;
+        return {
+          ...list,
+          categories: [
+            ...list.categories.filter((category) => category.id !== categoryId),
+          ],
+        };
+      }),
+    }));
+
+    if (categoryDeleted) {
+      setSnack({ message: "Category Deleted" });
+    }
   }
 
   function addList(newList) {
@@ -89,11 +141,6 @@ export default function App() {
       lists: prev.lists.filter((l) => l.id !== id),
     }));
     setSnack({ message: "List Deleted" });
-  }
-
-  function addCategory(cat) {
-    setData((prev) => ({ ...prev, categories: [...prev.categories, cat] }));
-    setSnack({ message: "Category Added" });
   }
 
   function addTask(task) {
@@ -149,8 +196,12 @@ export default function App() {
   }
 
   const filteredTasks = useMemo(() => {
-    if (!activeList) return [];
-    if (activeCategoryId === "cat-all") return activeList.tasks;
+    if (!activeList) {
+      return [];
+    }
+    if (activeCategoryId === "cat-all") {
+      return activeList.tasks;
+    }
     return activeList.tasks.filter((t) => t.categoryId === activeCategoryId);
   }, [activeList, activeCategoryId]);
 
@@ -174,7 +225,11 @@ export default function App() {
                 <MenuIcon />
               </button>
             )}
-            <Typography variant="h6" color="primary" className="!font-extrabold !truncate !max-w-64">
+            <Typography
+              variant="h6"
+              color="primary"
+              className="!font-extrabold !truncate !max-w-64"
+            >
               Tasklear
             </Typography>
             <div className="flex-1" />
@@ -224,7 +279,7 @@ export default function App() {
                     No tasks yet
                   </Typography>
                   <Typography variant="body2">
-                    Click the + button to add your first task.
+                    Click the + button to add a task.
                   </Typography>
                 </div>
               ) : (
